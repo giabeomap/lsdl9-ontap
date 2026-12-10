@@ -97,6 +97,29 @@ function AnimatedMindmap({ lesson }) {
     });
   };
 
+  const handleTouchStart = (e) => {
+    if (e.target.closest('button') || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    setIsPanning(true);
+    panStartRef.current = {
+      x: t.clientX,
+      y: t.clientY,
+      origX: pan.x,
+      origY: pan.y,
+    };
+  };
+
+  const handleTouchMove = (e) => {
+    if (!isPanning || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - panStartRef.current.x;
+    const dy = t.clientY - panStartRef.current.y;
+    setPan({
+      x: panStartRef.current.origX + dx,
+      y: panStartRef.current.origY + dy,
+    });
+  };
+
   const stopPan = () => setIsPanning(false);
 
   const resetView = () => {
@@ -174,6 +197,9 @@ function AnimatedMindmap({ lesson }) {
         onMouseMove={handleMouseMove}
         onMouseUp={stopPan}
         onMouseLeave={stopPan}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={stopPan}
         onWheel={(e) => {
           if (e.ctrlKey) {
             e.preventDefault();
@@ -181,7 +207,7 @@ function AnimatedMindmap({ lesson }) {
             setScale((s) => Math.min(1.8, Math.max(0.6, +(s + delta).toFixed(2))));
           }
         }}
-        className={`relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50/80 p-6 select-none ${
+        className={`relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 select-none sm:p-6 ${
           isPanning ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -600,7 +626,7 @@ export function KnowledgeView() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: EASE_OUT }}
-          className="rounded-2xl border border-slate-200 bg-white p-6"
+          className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"
         >
           <Badge variant="blue">PHÂN VÙNG 1 — LÝ THUYẾT</Badge>
           <h1 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
@@ -730,14 +756,14 @@ export function KnowledgeView() {
           Trang tổng quan Lý thuyết
         </button>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="no-scrollbar flex max-w-full flex-nowrap gap-1.5 overflow-x-auto py-0.5 sm:flex-wrap">
           {knowledge.map((k) => {
             const active = k.id === lesson.id;
             return (
               <button
                 key={k.id}
                 onClick={() => setSelectedKnowledgeLesson(k.id)}
-                className={`relative rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`relative shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
                     ? 'text-white'
                     : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
@@ -763,7 +789,7 @@ export function KnowledgeView() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: EASE_OUT }}
-        className="rounded-2xl border border-slate-200 bg-white p-6"
+        className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"
       >
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div className="space-y-2">

@@ -100,6 +100,7 @@ export function QuestionRunner({
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
   const [reviewFilter, setReviewFilter] = useState('all');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Extreme Mode live streak & interim counters (Section XII.7.B)
   const [liveStreak, setLiveStreak] = useState(0);
@@ -1077,46 +1078,56 @@ export function QuestionRunner({
 
   return (
     <div className="space-y-4">
-      {/* Top Runner Header */}
+      {/* Top Runner Header — Sticky on mobile so countdown & submit remain reachable */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white px-5 py-3.5 transition-colors ${
+        className={`sticky top-[52px] z-20 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border bg-white/95 px-3.5 py-2.5 shadow-2xs backdrop-blur-xs transition-colors sm:static sm:gap-3 sm:bg-white sm:px-5 sm:py-3.5 ${
           isCritical3Sec ? 'border-rose-400 ring-2 ring-rose-500/20' : 'border-slate-200'
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
             onClick={onExit}
-            className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+            className="shrink-0 rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
             title="Thoát"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900 sm:text-base">{title}</h2>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h2 className="truncate text-xs font-bold text-slate-900 sm:text-base">{title}</h2>
               {mode === 'exam' && (
                 <Badge variant="navy">{EXAM_PART_LABELS[currentQ.questionType]}</Badge>
               )}
               {isExtreme && (
                 <Badge variant="amber">
-                  <Flame className="h-3 w-3" /> Chuỗi đúng: {liveStreak} • Tạm tính: {liveCorrect}/
+                  <Flame className="h-3 w-3" /> Chuỗi đúng: {liveStreak} • {liveCorrect}/
                   {liveCompleted}
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-slate-500">
-              Câu <strong className="tabular-nums text-slate-800">{currentIndex + 1}</strong> /{' '}
-              {items.length} • Đã trả lời:{' '}
-              {objectiveItems.length - unansweredObjectiveCount}/{objectiveItems.length} câu khách quan
+            <p className="text-[11px] text-slate-500 sm:text-xs">
+              Câu <strong className="tabular-nums text-slate-800">{currentIndex + 1}</strong>/
+              {items.length} • Đã làm:{' '}
+              {objectiveItems.length - unansweredObjectiveCount}/{objectiveItems.length}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+          {/* Quick Question Jumper Toggle on Mobile (< lg) */}
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 lg:hidden"
+          >
+            <span>DS câu</span>
+            {mobileNavOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+
           {isExtreme && (
             <button
               onClick={() => updatePreference('extremeSoundEnabled', !soundEnabled)}
-              className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold sm:px-3 sm:py-2 ${
                 soundEnabled
                   ? 'border-amber-300 bg-amber-50 text-amber-800'
                   : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100'
@@ -1141,17 +1152,18 @@ export function QuestionRunner({
           {onExportExamDocx && (
             <button
               onClick={onExportExamDocx}
-              className="hidden items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100 sm:inline-flex"
+              className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 sm:gap-1.5 sm:px-3 sm:py-2"
               title="Xuất đề ra file Word .docx"
             >
               <Download className="h-3.5 w-3.5" />
-              Xuất DOCX
+              <span className="hidden sm:inline">Xuất DOCX</span>
+              <span className="sm:hidden">DOCX</span>
             </button>
           )}
 
           {mode !== 'normal' && (
             <div
-              className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold tabular-nums transition-colors ${
+              className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold tabular-nums transition-colors sm:gap-2 sm:px-3.5 sm:py-2 sm:text-sm ${
                 isCritical3Sec
                   ? 'animate-urgent bg-rose-600 text-white shadow-sm'
                   : isWarningTime
@@ -1159,9 +1171,9 @@ export function QuestionRunner({
                   : 'bg-slate-900 text-white'
               }`}
             >
-              <Clock className="h-4 w-4" />
+              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>{formatTime(secondsLeft)}</span>
-              {isCritical3Sec && <span className="text-[11px] uppercase">Sắp hết!</span>}
+              {isCritical3Sec && <span className="hidden text-[11px] uppercase sm:inline">Sắp hết!</span>}
             </div>
           )}
 
@@ -1170,13 +1182,63 @@ export function QuestionRunner({
               if (unansweredObjectiveCount > 0) setShowConfirmModal(true);
               else handleSubmit(false);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 sm:gap-1.5 sm:px-4 sm:py-2"
           >
             <Send className="h-3.5 w-3.5" />
             Nộp bài
           </button>
         </div>
       </div>
+
+      {/* Collapsible Quick Question Grid on Mobile (< lg) */}
+      <ExpandCollapse open={mobileNavOpen} className="lg:hidden">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
+          <div className="mb-2 flex items-center justify-between text-xs font-bold text-slate-700">
+            <span>Chọn nhanh câu hỏi ({items.length} câu)</span>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              className="text-sky-600 hover:underline"
+            >
+              Thu gọn
+            </button>
+          </div>
+          <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8">
+            {items.map((q, idx) => {
+              const done = isAnswered(q);
+              const isFlg = flagged[q.id];
+              const isCur = idx === currentIndex;
+              const isEs = q.questionType === 'essay';
+              return (
+                <button
+                  key={q.id}
+                  disabled={strictNoBack && idx < currentIndex}
+                  onClick={() => {
+                    if (!strictNoBack || idx >= currentIndex) {
+                      navigateToQuestion(idx, idx >= currentIndex ? 1 : -1);
+                      setMobileNavOpen(false);
+                    }
+                  }}
+                  className={`relative flex h-9 items-center justify-center rounded-lg text-xs font-semibold ${
+                    isCur
+                      ? 'bg-slate-900 text-white ring-2 ring-sky-500'
+                      : isEs
+                      ? 'border border-amber-200 bg-amber-50 text-amber-800'
+                      : done
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-slate-100 text-slate-600'
+                  } disabled:opacity-40`}
+                >
+                  {idx + 1}
+                  {isFlg && (
+                    <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-amber-500 ring-1 ring-white" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </ExpandCollapse>
 
       {/* Dual Progress Bars: Question Index Progress + Real-time Countdown Bar (for timed/Extreme modes) */}
       <div className="space-y-1.5">
@@ -1211,7 +1273,7 @@ export function QuestionRunner({
               animate={{ opacity: 1, x: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, x: -slideDir * 14 }}
               transition={{ duration: reduce ? 0.05 : 0.21, ease: EASE_OUT }}
-              className={`rounded-2xl border border-slate-200 bg-white p-6 ${
+              className={`rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 ${
                 isTransitioning ? 'pointer-events-none' : ''
               }`}
             >
@@ -1386,7 +1448,7 @@ export function QuestionRunner({
                             <span className="font-bold text-slate-900">{st.key}) </span>
                             {st.text}
                           </div>
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                             {[
                               { b: true, label: 'Đúng' },
                               { b: false, label: 'Sai' },
@@ -1403,7 +1465,7 @@ export function QuestionRunner({
                                     },
                                   }))
                                 }
-                                className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition ${
+                                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition sm:py-1.5 ${
                                   val === opt.b
                                     ? opt.b
                                       ? 'border-emerald-600 bg-emerald-600 text-white'
@@ -1581,6 +1643,7 @@ export function QuestionRunner({
                                 <div className="flex flex-wrap items-center gap-2.5">
                                   <input
                                     type="text"
+                                    inputMode="decimal"
                                     disabled={instantRevealed}
                                     value={val}
                                     onChange={(e) => {
@@ -1709,12 +1772,12 @@ export function QuestionRunner({
                 </div>
               )}
 
-              {/* Navigation Footer */}
-              <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+              {/* Navigation Footer — Large 1-hand thumb targets on mobile */}
+              <div className="mt-6 flex items-center justify-between gap-2.5 border-t border-slate-100 pt-4">
                 <button
                   onClick={goPrev}
                   disabled={currentIndex === 0 || strictNoBack || isTransitioning}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-initial sm:py-2"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Câu trước
@@ -1724,7 +1787,7 @@ export function QuestionRunner({
                   <button
                     disabled={isTransitioning}
                     onClick={goNext}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 sm:flex-initial sm:py-2"
                   >
                     Câu tiếp theo
                     <ArrowRight className="h-4 w-4" />
@@ -1735,7 +1798,7 @@ export function QuestionRunner({
                       if (unansweredObjectiveCount > 0) setShowConfirmModal(true);
                       else handleSubmit(false);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 sm:flex-initial sm:py-2"
                   >
                     <Send className="h-4 w-4" />
                     Hoàn thành & Nộp bài

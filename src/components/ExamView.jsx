@@ -57,15 +57,15 @@ function ExamA4PrintSheet({ exam, items }) {
   };
 
   return (
-    <div className="print-exam-sheet rounded-2xl border border-slate-300 bg-white p-8 text-black shadow-xs">
+    <div className="print-exam-sheet rounded-2xl border border-slate-300 bg-white p-4 text-black shadow-xs sm:p-8">
       {/* Formal A4 Exam Header */}
-      <div className="grid grid-cols-12 gap-4 border-b-2 border-slate-800 pb-4 text-center">
-        <div className="col-span-5">
+      <div className="grid grid-cols-1 gap-2.5 border-b-2 border-slate-800 pb-4 text-center sm:grid-cols-12 sm:gap-4 print:grid-cols-12">
+        <div className="sm:col-span-5 print:col-span-5">
           <div className="text-xs font-bold uppercase">TRƯỜNG THCS ............................</div>
           <div className="mt-1 text-sm font-bold">ĐỀ THI THỬ SỐ {examCode}</div>
           <div className="mt-0.5 text-xs italic">(Đề thi gồm 0{activeCount} phần)</div>
         </div>
-        <div className="col-span-7">
+        <div className="sm:col-span-7 print:col-span-7">
           <div className="text-sm font-bold uppercase">
             {exam.title || 'ĐỀ KIỂM TRA LỊCH SỬ VÀ ĐỊA LÍ 9'}
           </div>
@@ -946,7 +946,7 @@ export function ExamView() {
   return (
     <div className="space-y-6">
       {/* Header & Source Mode Selector (Chế độ A vs Chế độ B) */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-5 sm:p-6">
         <div>
           <Badge variant="navy">HỆ THỐNG TẠO ĐỀ THI THỬ 4 PHẦN</Badge>
           <h1 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
@@ -1548,7 +1548,7 @@ export function ExamView() {
           </div>
           <button
             onClick={handleGenerateExam}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-slate-800"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-xs hover:bg-slate-800 sm:w-auto sm:py-2.5"
           >
             <Shuffle className="h-4 w-4 text-sky-400" />
             Tạo đề thi mới (Xem đề / Thi thử / In / Xuất DOCX)

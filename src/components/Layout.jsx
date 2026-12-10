@@ -21,12 +21,12 @@ import { GlobalSearchModal, ToastBanner, SourceMaterialButtons } from './Common'
 import { EASE_OUT, AnimatedProgressBar } from './MotionPrimitives';
 
 const MAIN_NAV_ITEMS = [
-  { id: 'dashboard', label: 'Trang chủ', icon: LayoutDashboard, group: 'home' },
-  { id: 'theory', label: 'Lý thuyết', icon: BookOpen, group: 'partition', badgeText: '7 bài' },
-  { id: 'outline', label: 'Đề cương', icon: FileCheck2, group: 'partition', badgeText: '4 mục' },
-  { id: 'extension', label: 'Mở rộng', icon: Layers, group: 'partition', badgeText: '3 mục' },
-  { id: 'exam', label: 'Thi thử', icon: FileSpreadsheet, group: 'system' },
-  { id: 'analytics', label: 'Thống kê học tập', icon: BarChart3, group: 'system' },
+  { id: 'dashboard', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: LayoutDashboard, group: 'home' },
+  { id: 'theory', label: 'Lý thuyết', shortLabel: 'Lý thuyết', icon: BookOpen, group: 'partition', badgeText: '7 bài' },
+  { id: 'outline', label: 'Đề cương', shortLabel: 'Đề cương', icon: FileCheck2, group: 'partition', badgeText: '4 mục' },
+  { id: 'extension', label: 'Mở rộng', shortLabel: 'Mở rộng', icon: Layers, group: 'partition', badgeText: '3 mục' },
+  { id: 'exam', label: 'Thi thử', shortLabel: 'Thi thử', icon: FileSpreadsheet, group: 'system' },
+  { id: 'analytics', label: 'Thống kê học tập', shortLabel: 'Thống kê', icon: BarChart3, group: 'system' },
 ];
 
 const EXTRA_LABELS = {
@@ -254,24 +254,24 @@ export function Layout({ children }) {
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: EASE_OUT }}
-          className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-xs lg:px-6"
+          className="no-print sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 py-2.5 backdrop-blur-xs sm:gap-3 sm:px-4 sm:py-3 lg:px-6"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="shrink-0 rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
               aria-label="Mở menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-1.5 text-sm text-slate-500">
+            <div className="flex min-w-0 items-center gap-1.5 text-sm text-slate-500">
               <span className="hidden font-semibold text-slate-700 sm:inline">WEB LỊCH SỬ VÀ ĐỊA LÍ</span>
               <ChevronRight className="hidden h-4 w-4 sm:inline" />
-              <span className="font-bold text-slate-900">{currentLabel}</span>
+              <span className="truncate font-bold text-slate-900">{currentLabel}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => setSearchOpen(true)}
               className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 transition-colors hover:border-slate-300 hover:bg-white sm:w-64"
@@ -308,8 +308,45 @@ export function Layout({ children }) {
           </div>
         </motion.header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 p-3 pb-24 sm:p-4 sm:pb-24 lg:p-6 lg:pb-6">
+          {children}
+        </main>
       </div>
+
+      {/* Fixed Mobile Bottom Navigation Bar (1-thumb access to core partitions on phone) */}
+      <nav
+        aria-label="Điều hướng nhanh trên điện thoại"
+        className="no-print pb-safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur-md lg:hidden"
+      >
+        <div className="grid grid-cols-5">
+          {MAIN_NAV_ITEMS.slice(0, 5).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileOpen(false);
+                }}
+                className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
+                  active ? 'text-sky-600' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-bottom-nav-indicator"
+                    transition={{ type: 'spring', stiffness: 450, damping: 36 }}
+                    className="absolute top-0 h-0.5 w-8 rounded-full bg-sky-600"
+                  />
+                )}
+                <Icon className={`h-5 w-5 ${active ? 'stroke-[2.3]' : 'stroke-[1.9]'}`} />
+                <span className="truncate max-w-full px-1">{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ToastBanner />

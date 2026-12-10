@@ -194,7 +194,7 @@ export function OutlineView() {
   return (
     <div className="space-y-6">
       {/* Partition Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Badge variant="indigo">PHÂN VÙNG 2 — ĐỀ CƯƠNG</Badge>
@@ -261,7 +261,7 @@ export function OutlineView() {
       </div>
 
       {/* Filters & Practice Controls */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="mb-3.5 flex items-center gap-2 text-sm font-bold text-slate-900">
           <Filter className="h-4 w-4 text-indigo-600" />
           Bộ lọc {currentTabMeta.label.replace(/^\d+\.\s*/, '')}

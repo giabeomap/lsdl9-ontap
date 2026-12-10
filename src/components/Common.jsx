@@ -122,7 +122,7 @@ export function ToastBanner() {
   };
 
   return (
-    <div className="no-print pointer-events-none fixed bottom-5 right-5 z-50">
+    <div className="no-print pointer-events-none fixed inset-x-3 bottom-20 z-50 flex justify-center sm:inset-x-auto sm:bottom-5 sm:right-5 sm:justify-end">
       <AnimatePresence mode="wait">
         {toast && (
           <motion.div
@@ -162,15 +162,15 @@ export function DataTable({ rows, caption }) {
   return (
     <RevealOnScroll className="my-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
       {caption && (
-        <div className="border-b border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800">
+        <div className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 sm:px-3.5">
           {caption}
         </div>
       )}
-      <table className="w-full border-collapse text-left text-sm">
+      <table className="w-full min-w-[340px] border-collapse text-left text-xs sm:text-sm">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50/90">
             {header.map((cell, i) => (
-              <th key={i} className="px-3.5 py-2.5 font-semibold text-slate-800">
+              <th key={i} className="px-2.5 py-2 font-semibold text-slate-800 sm:px-3.5 sm:py-2.5">
                 {cell}
               </th>
             ))}
@@ -180,7 +180,7 @@ export function DataTable({ rows, caption }) {
           {body.map((row, ri) => (
             <tr key={ri} className="transition-colors hover:bg-slate-50/70">
               {row.map((cell, ci) => (
-                <td key={ci} className="px-3.5 py-2.5 leading-relaxed text-slate-700">
+                <td key={ci} className="px-2.5 py-2 leading-relaxed text-slate-700 sm:px-3.5 sm:py-2.5">
                   {cell}
                 </td>
               ))}
@@ -325,7 +325,7 @@ export function EssayStudyCard({ q, indexLabel }) {
   };
 
   return (
-    <div className="ed-card rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs hover:border-slate-300">
+    <div className="ed-card rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs hover:border-slate-300 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {indexLabel && <Badge variant="navy">{indexLabel}</Badge>}

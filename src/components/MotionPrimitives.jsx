@@ -309,7 +309,7 @@ export function AnimatedModal({ open, onClose, maxWidth = 'max-w-md', children }
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 6 }}
             transition={{ duration: reduce ? 0.05 : MOTION_DUR.card, ease: EASE_OUT }}
-            className={`w-full ${maxWidth} rounded-2xl bg-white p-6 shadow-2xl`}
+            className={`w-full ${maxWidth} max-h-[88vh] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6`}
             onClick={(e) => e.stopPropagation()}
           >
             {children}
@@ -325,7 +325,7 @@ export function AnimatedModal({ open, onClose, maxWidth = 'max-w-md', children }
  */
 export function SlidingTabs({ tabs, activeId, onChange, layoutGroupId = 'tabs', variant = 'dark' }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = activeId === tab.id;
@@ -333,7 +333,7 @@ export function SlidingTabs({ tabs, activeId, onChange, layoutGroupId = 'tabs', 
           <button
             key={tab.id}
             onClick={() => onChange(tab.id)}
-            className={`relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:gap-2 ${
               active
                 ? 'text-white'
                 : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900'

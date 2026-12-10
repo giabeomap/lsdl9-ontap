@@ -19,7 +19,26 @@
     background-color: #f8fafc;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
+  }
+
+  button,
+  a,
+  label,
+  input,
+  select {
+    touch-action: manipulation;
+  }
+
+  /* Prevent iOS Safari auto-zoom when tapping form controls (< 16px triggers zoom) */
+  @media (max-width: 640px) {
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    select {
+      font-size: 16px !important;
+    }
   }
 
   /* Consistent button press & hover micro-interaction (120–200 ms) */
@@ -66,17 +85,31 @@
   will-change: transform;
 }
 
-.ed-card-interactive:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.09), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+@media (hover: hover) {
+  .ed-card-interactive:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.09), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  }
+
+  .ed-card-interactive:hover .ed-card-icon {
+    transform: translateY(-1px) scale(1.05);
+  }
 }
 
 .ed-card-interactive:active {
   transform: translateY(-1px) scale(0.995);
 }
 
-.ed-card-interactive:hover .ed-card-icon {
-  transform: translateY(-1px) scale(1.05);
+/* Mobile utility: hide horizontal scrollbar on pill rails & safe-area bottom padding */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.pb-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .ed-card-icon {

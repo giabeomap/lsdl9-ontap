@@ -222,31 +222,31 @@ export function Dashboard() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.42, ease: EASE_OUT }}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs"
+        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-6"
       >
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
               Bộ sách Kết nối tri thức với cuộc sống • Lớp 9
             </div>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
               Chào mừng bạn đến với WEB LỊCH SỬ VÀ ĐỊA LÍ
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
               Nền tảng ôn tập kiến thức – luyện đề cương – mở rộng nâng cao – thi thử 4 phần chuẩn định dạng và xuất đề Word (.docx).
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2.5">
+          <div className="flex shrink-0 flex-wrap gap-2">
             <button
               onClick={handleContinueStudy}
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-sky-700"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-sky-700 sm:flex-initial sm:text-sm"
             >
-              <Play className="h-4 w-4" />
+              <Play className="h-4 w-4 shrink-0" />
               Tiếp tục ôn tập
             </button>
             <button
               onClick={() => setActiveTab('exam')}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 sm:flex-initial sm:text-sm"
             >
               <FileSpreadsheet className="h-4 w-4 text-sky-400" />
               Tạo đề thi thử
@@ -262,29 +262,29 @@ export function Dashboard() {
         </div>
       </motion.div>
 
-      {/* Real-data KPI Cards with Count-Up Animation */}
-      <StaggerGroup stagger={0.06} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Real-data KPI Cards with Count-Up Animation (2×2 compact grid on mobile, 4 cols on desktop) */}
+      <StaggerGroup stagger={0.06} className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
             <StaggerItem
               key={k.label}
-              className="ed-card-interactive rounded-2xl border border-slate-200 bg-white p-5"
+              className="ed-card-interactive rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">{k.label}</span>
-                <div className={`ed-card-icon rounded-xl p-2 ${k.color}`}>
-                  <Icon className="h-4 w-4" />
+              <div className="flex items-start justify-between gap-1.5">
+                <span className="text-[11px] font-medium leading-snug text-slate-500 sm:text-xs">{k.label}</span>
+                <div className={`ed-card-icon shrink-0 rounded-xl p-1.5 sm:p-2 ${k.color}`}>
+                  <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </div>
               </div>
-              <div className="mt-2 text-2xl font-bold text-slate-900">
+              <div className="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl">
                 {k.numValue !== null && k.numValue !== undefined ? (
                   <AnimatedCountUp value={k.numValue} suffix={k.suffix} />
                 ) : (
                   <span>{k.fallbackText}</span>
                 )}
               </div>
-              <div className="mt-1 text-xs text-slate-500">{k.sub}</div>
+              <div className="mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">{k.sub}</div>
             </StaggerItem>
           );
         })}
