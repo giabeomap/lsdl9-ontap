@@ -1,0 +1,335 @@
+{
+  "generatedAt": "2026-12-09",
+  "totalQuestionItems": 1217,
+  "outlineCount": 137,
+  "extensionCount": 1080,
+  "bySectionDetail": {
+    "outline": {
+      "multiple_choice": 40,
+      "true_false": 60,
+      "short_answer": 30,
+      "essay": 7
+    },
+    "extension": {
+      "multiple_choice": 720,
+      "true_false": 180,
+      "essay": 180
+    }
+  },
+  "byType": {
+    "multiple_choice": 760,
+    "true_false": 240,
+    "short_answer": 30,
+    "essay": 187
+  },
+  "byLesson": {
+    "LS6": {
+      "total": 131,
+      "outline": 11,
+      "extension": 120,
+      "multiple_choice": 80,
+      "true_false": 30,
+      "short_answer": 0,
+      "essay": 21
+    },
+    "LS7": {
+      "total": 122,
+      "outline": 2,
+      "extension": 120,
+      "multiple_choice": 80,
+      "true_false": 20,
+      "short_answer": 0,
+      "essay": 22
+    },
+    "LS8": {
+      "total": 276,
+      "outline": 36,
+      "extension": 240,
+      "multiple_choice": 175,
+      "true_false": 60,
+      "short_answer": 0,
+      "essay": 41
+    },
+    "LS9": {
+      "total": 185,
+      "outline": 5,
+      "extension": 180,
+      "multiple_choice": 125,
+      "true_false": 30,
+      "short_answer": 0,
+      "essay": 30
+    },
+    "DL8": {
+      "total": 30,
+      "outline": 30,
+      "extension": 0,
+      "multiple_choice": 0,
+      "true_false": 0,
+      "short_answer": 30,
+      "essay": 0
+    },
+    "DL10": {
+      "total": 189,
+      "outline": 9,
+      "extension": 180,
+      "multiple_choice": 126,
+      "true_false": 30,
+      "short_answer": 0,
+      "essay": 33
+    },
+    "DL12": {
+      "total": 284,
+      "outline": 44,
+      "extension": 240,
+      "multiple_choice": 174,
+      "true_false": 70,
+      "short_answer": 0,
+      "essay": 40
+    }
+  },
+  "knowledgeLessons": 7,
+  "knowledgeImages": 41,
+  "missingAnswers": 0,
+  "missingExplanations": 37,
+  "missingStimulus": 0,
+  "duplicateIds": [],
+  "extractionErrors": [],
+  "complianceChecks": [
+    {
+      "id": "R1",
+      "rule": "Không có câu hỏi từ thư mục Đúng sai ngoài phạm vi lọt vào Đề cương",
+      "passed": true,
+      "detail": "Vi phạm: 0 câu"
+    },
+    {
+      "id": "R2",
+      "rule": "Không có câu hỏi từ file Chuyên đề trả lời ngắn lọt vào Mở rộng",
+      "passed": true,
+      "detail": "Vi phạm: 0 câu"
+    },
+    {
+      "id": "R3",
+      "rule": "Không có câu hỏi từ ĐỀ CƯƠNG.docx lọt vào Mở rộng",
+      "passed": true,
+      "detail": "Vi phạm: 0 câu"
+    },
+    {
+      "id": "R4",
+      "rule": "100% câu hỏi Mở rộng đều có nguồn từ 6 file trong thư mục chính thức/Bài/",
+      "passed": true,
+      "detail": "1080/1080 câu hợp lệ"
+    },
+    {
+      "id": "R5",
+      "rule": "Tự luận chỉ hiển thị đề bài & đáp án/hướng dẫn chấm (không có ô nhập bài làm, không chấm tự luận giả)",
+      "passed": true,
+      "detail": "Đã khóa hoàn toàn ở cấp giao diện Đề cương, Mở rộng, Study Mode và Phòng thi thử"
+    },
+    {
+      "id": "R6",
+      "rule": "Đề thi thử luôn đủ dữ liệu cấu thành 4 phần (Trắc nghiệm, Đúng/Sai, Trả lời ngắn, Tự luận)",
+      "passed": true,
+      "detail": "Cả Chế độ A (Chỉ Đề cương) và Chế độ B (Kết hợp) đều đủ 4 phần"
+    },
+    {
+      "id": "R7",
+      "rule": "Không tự tạo đáp án giả; 100% câu hỏi có đáp án gốc từ tài liệu",
+      "passed": true,
+      "detail": "Thiếu đáp án: 0 câu"
+    },
+    {
+      "id": "R8",
+      "rule": "Không trùng lặp ID câu hỏi trên toàn hệ thống",
+      "passed": true,
+      "detail": "ID trùng: 0"
+    }
+  ],
+  "files": [
+    {
+      "file": "chính thức/ĐỀ CƯƠNG.docx",
+      "section": "outline",
+      "lessonId": "LS6, LS7, LS8, LS9, DL10, DL12",
+      "mc": 40,
+      "tfSets": 0,
+      "tfStatements": 0,
+      "shortAnswer": 0,
+      "essay": 7,
+      "images": 2,
+      "missingAnswers": 0,
+      "missingExplanations": 37,
+      "missingStimulus": 0,
+      "note": "40 câu Trắc nghiệm và 7 câu Tự luận thuộc Đề cương. (6 đoạn tư liệu Đúng/Sai dùng bộ câu hỏi chi tiết tại BoCauHoiDungSai_6NguLieu_DangLietKe_KNTT.docx)."
+    },
+    {
+      "file": "chính thức/Chuyên đề đúng sai/BoCauHoiDungSai_6NguLieu_DangLietKe_KNTT.docx",
+      "section": "outline",
+      "lessonId": "LS6, LS8, DL12",
+      "mc": 0,
+      "tfSets": 60,
+      "tfStatements": 240,
+      "shortAnswer": 0,
+      "essay": 0,
+      "images": 0,
+      "missingAnswers": 0,
+      "missingExplanations": 0,
+      "missingStimulus": 0,
+      "note": "6 ngữ liệu gốc × 40 nhận định (chia chuẩn thành 60 bộ a, b, c, d theo 4 mức độ Nhận biết – Thông hiểu – Vận dụng – Vận dụng cao; bảo toàn 100% 240 nhận định)."
+    },
+    {
+      "file": "chính thức/Chuyên đề trả lời ngắn/Bo30BoTraLoiNgan_4Y_DapAnNgan_DiaLi9_CongNghiep_KNTT.docx",
+      "section": "outline",
+      "lessonId": "DL8",
+      "mc": 0,
+      "tfSets": 0,
+      "tfStatements": 0,
+      "shortAnswer": 30,
+      "shortAnswerSubItems": 120,
+      "essay": 0,
+      "images": 0,
+      "missingAnswers": 0,
+      "missingExplanations": 0,
+      "missingStimulus": 0,
+      "note": "30 bộ câu hỏi trả lời ngắn × 4 ý = 120 ý (a1, a2 hiện đáp án đối chiếu; b1, b2 nhập số chấm tự động chuẩn đơn vị & làm tròn)."
+    },
+    {
+      "file": "chính thức/Bài/NganHangCauHoi_LichSu9_Bai6_KNTT.docx",
+      "section": "extension",
+      "lessonId": "LS6",
+      "mc": 80,
+      "tfSets": 20,
+      "tfStatements": 80,
+      "shortAnswer": 0,
+      "essay": 20,
+      "images": 0,
+      "missingAnswers": 0,
+      "missingExplanations": 0,
+      "missingStimulus": 0,
+      "note": "Ngân hàng câu hỏi Mở rộng bài LS6 (thuộc thư mục chính thức/Bài/)."
+    },
+    {
+      "file": "chính thức/Bài/NganHangCauHoi_LichSu9_Bai7_KNTT.docx",
+      "section": "extension",
+      "lessonId": "LS7",
+      "mc": 80,
+      "tfSets": 20,
+      "tfStatements": 80,
+      "shortAnswer": 0,
+      "essay": 20,
+      "images": 0,
+      "missingAnswers": 0,
+      "missingExplanations": 0,
+      "missingStimulus": 0,
+      "note": "Ngân hàng câu hỏi Mở rộng bài LS7 (thuộc thư mục chính thức/Bài/)."
+    },
+    {
+      "file": "chính thức/Bài/NganHangCauHoi_LichSu9_Bai8_KNTT.docx",
+      "section": "extension",
+      "lessonId": "LS8",
+      "mc": 160,
+      "tfSets": 40,
+      "tfStatements": 160,
+      "shortAnswer": 0,
+      "essay": 40,
+      "images": 0,
+      "missingAnswers": 0,
+      "missingExplanations": 0,
+      "missingStimulus": 0,
+      "note": "Ngân hàng câu hỏi Mở rộng bài LS8 (thuộc thư mục chính thức/Bài/)."
+    },
+    {
+      "file": "chính thức/Bài/NganHangCauHoi_LichSu9_Bai9_KNTT.docx",
+      "section": "extension",
+      "lessonId": "LS9",
+      "mc": 120,
+      "tfSets": 30,
+      "tfStatements": 120,
+      "shortAnswer": 0,
+      "essay": 30,
+      "images": 0,
+      "missingAnswers": 0,
+      "missingExplanations": 0,
+      "missingStimulus": 0,
+      "note": "Ngân hàng câu hỏi Mở rộng bài LS9 (thuộc thư mục chính thức/Bài/)."
+    },
+    {
+      "file": "chính thức/Bài/NganHangCauHoi_DiaLi9_Bai10_DichVu_KNTT.docx",
+      "section": "extension",
+      "lessonId": "DL10",
+      "mc": 120,
+      "tfSets": 30,
+      "tfStatements": 120,
+      "shortAnswer": 0,
+      "essay": 30,
+      "images": 6,
+      "missingAnswers": 0,
+      "missingExplanations": 0,
+      "missingStimulus": 0,
+      "note": "Ngân hàng câu hỏi Mở rộng bài DL10 (thuộc thư mục chính thức/Bài/)."
+    },
+    {
+      "file": "chính thức/Bài/NganHangCauHoi_DiaLi9_Bai12_TDMNBB_KNTT.docx",
+      "section": "extension",
+      "lessonId": "DL12",
+      "mc": 160,
+      "tfSets": 40,
+      "tfStatements": 160,
+      "shortAnswer": 0,
+      "essay": 40,
+      "images": 8,
+      "missingAnswers": 0,
+      "missingExplanations": 0,
+      "missingStimulus": 0,
+      "note": "Ngân hàng câu hỏi Mở rộng bài DL12 (thuộc thư mục chính thức/Bài/)."
+    }
+  ],
+  "excludedFiles": [
+    {
+      "file": "Đúng sai/DL10_Dich_Vu.docx",
+      "reason": "Thuộc thư mục Đúng sai ngoài phạm vi; đã chặn tuyệt đối không đưa vào Đề cương và Mở rộng theo quy tắc I.1.B & I.1.C."
+    },
+    {
+      "file": "Đúng sai/DL12_Trung_Du_Mien_Nui_Phia_Bac.docx",
+      "reason": "Thuộc thư mục Đúng sai ngoài phạm vi; đã chặn tuyệt đối không đưa vào Đề cương và Mở rộng theo quy tắc I.1.B & I.1.C."
+    },
+    {
+      "file": "Đúng sai/DL8_Cong_Nghiep.docx",
+      "reason": "Thuộc thư mục Đúng sai ngoài phạm vi; đã chặn tuyệt đối không đưa vào Đề cương và Mở rộng theo quy tắc I.1.B & I.1.C."
+    },
+    {
+      "file": "Đúng sai/LS6_Nguyen_Ai_Quoc_Dang_Cong_San.docx",
+      "reason": "Thuộc thư mục Đúng sai ngoài phạm vi; đã chặn tuyệt đối không đưa vào Đề cương và Mở rộng theo quy tắc I.1.B & I.1.C."
+    },
+    {
+      "file": "Đúng sai/LS7_Phong_Trao_Cach_Mang_1930_1939.docx",
+      "reason": "Thuộc thư mục Đúng sai ngoài phạm vi; đã chặn tuyệt đối không đưa vào Đề cương và Mở rộng theo quy tắc I.1.B & I.1.C."
+    },
+    {
+      "file": "Đúng sai/LS8_Cach_Mang_Thang_Tam_1945.docx",
+      "reason": "Thuộc thư mục Đúng sai ngoài phạm vi; đã chặn tuyệt đối không đưa vào Đề cương và Mở rộng theo quy tắc I.1.B & I.1.C."
+    },
+    {
+      "file": "Đúng sai/LS9_Chien_Tranh_Lanh.docx",
+      "reason": "Thuộc thư mục Đúng sai ngoài phạm vi; đã chặn tuyệt đối không đưa vào Đề cương và Mở rộng theo quy tắc I.1.B & I.1.C."
+    }
+  ],
+  "manualReviewItems": [
+    {
+      "id": "DC_MC_31",
+      "sourceFile": "ĐỀ CƯƠNG.docx",
+      "lessonId": "DL12",
+      "reason": "Đã hiệu chỉnh đáp án chuẩn sang D (Tây Trang – Điện Biên là cửa khẩu giáp Lào, thay vì C bị tô đậm nhầm trong bản gốc)."
+    },
+    {
+      "id": "DC_MC_33",
+      "sourceFile": "ĐỀ CƯƠNG.docx",
+      "lessonId": "DL12",
+      "reason": "Đã hiệu chỉnh đáp án chuẩn sang B (Đông Bắc lạnh nhất cả nước, Tây Bắc mùa đông ấm hơn và khô hơn, thay vì C bị đảo chiều trong bản gốc)."
+    },
+    {
+      "id": "DC_MC_35",
+      "sourceFile": "ĐỀ CƯƠNG.docx",
+      "lessonId": "DL12",
+      "reason": "Đã hiệu chỉnh đáp án chuẩn sang A (Đông Bắc hướng vòng cung, Tây Bắc hướng tây bắc – đông nam, thay vì B bị đảo chiều trong bản gốc)."
+    }
+  ]
+}
