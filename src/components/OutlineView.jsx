@@ -84,14 +84,29 @@ export function OutlineView() {
     setPassageFilter('ALL');
     setPage(1);
 
+    if (outlineLaunch.autoStartFixed40) {
+      const mc40 = outlineQuestions.filter((q) => q.subSection === 'multiple_choice');
+      if (mc40.length > 0) {
+        setSubTab('multiple_choice');
+        setActiveSession({
+          title: outlineLaunch.title || 'Đề cương — 40 câu Trắc nghiệm cố định (20 phút)',
+          items: mc40,
+          mode: 'timed_total',
+          totalSeconds: outlineLaunch.totalSeconds || 1200,
+          perQuestionSeconds: 0,
+        });
+        return;
+      }
+    }
+
     if (outlineLaunch.questionIds?.length) {
       const picked = outlineQuestions.filter((q) => outlineLaunch.questionIds.includes(q.id));
       if (picked.length > 0) {
         setActiveSession({
           title: outlineLaunch.title || 'Luyện tập Đề cương',
           items: picked,
-          mode: 'normal',
-          totalSeconds: 0,
+          mode: outlineLaunch.mode || 'normal',
+          totalSeconds: outlineLaunch.totalSeconds || 0,
           perQuestionSeconds: 0,
         });
       }

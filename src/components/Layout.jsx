@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   BookOpen,
@@ -14,11 +14,25 @@ import {
   X,
   GraduationCap,
   ChevronRight,
+  Music,
+  Volume2,
+  VolumeX,
+  Play,
+  Pause,
+  AlertTriangle,
+  Smartphone,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 import { GlobalSearchModal, ToastBanner, SourceMaterialButtons } from './Common';
-import { EASE_OUT, AnimatedProgressBar } from './MotionPrimitives';
+import { EASE_OUT, AnimatedModal, AnimatedProgressBar } from './MotionPrimitives';
+import {
+  SOUNDTRACK_PRESETS,
+  subscribeSoundtrack,
+  toggleSoundtrack,
+  startSoundtrack,
+  playTapSfx,
+} from '../utils/sound';
 
 const MAIN_NAV_ITEMS = [
   { id: 'dashboard', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: LayoutDashboard, group: 'home' },
@@ -36,9 +50,29 @@ const EXTRA_LABELS = {
 };
 
 export function Layout({ children }) {
-  const { activeTab, setActiveTab, summaryStats } = useApp();
+  const {
+    activeTab,
+    setActiveTab,
+    summaryStats,
+    appState,
+    updatePreference,
+    showToast,
+    unsavedSession,
+    pendingLeaveAction,
+    confirmLeaveSession,
+    cancelLeaveSession,
+  } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [musicOpen, setMusicOpen] = useState(false);
+  const [bgState, setBgState] = useState({ playing: false, trackId: 'lofi_synth', volume: 0.35 });
+
+  useEffect(() => {
+    return subscribeSoundtrack(setBgState);
+  }, []);
+
+  const sfxEnabled = appState.preferences?.interactiveSfxEnabled ?? true;
+  const savedTrackId = appState.preferences?.soundtrackId || 'lofi_synth';
 
   const currentLabel =
     MAIN_NAV_ITEMS.find((n) => n.id === activeTab)?.label ||
@@ -92,6 +126,7 @@ export function Layout({ children }) {
               )}
               <button
                 onClick={() => {
+                  playTapSfx();
                   setActiveTab(item.id);
                   setMobileOpen(false);
                 }}
@@ -272,6 +307,124 @@ export function Layout({ children }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* Quick Interactive Audio / Soundtrack Popover */}
+            <div className="relative">
+              <button
+                onClick={() => {
+                  playTapSfx();
+                  setMusicOpen((v) => !v);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                  bgState.playing
+                    ? 'border-sky-400 bg-sky-50 text-sky-800 ring-1 ring-sky-400/40'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`}
+                title="Nhạc nền ôn tập & Âm thanh/Rung tương tác"
+              >
+                <Music className={`h-4 w-4 ${bgState.playing ? 'text-sky-600' : 'text-slate-500'}`} />
+                <span className="hidden xl:inline">{bgState.playing ? 'Đang phát nhạc' : 'Soundtrack'}</span>
+              </button>
+
+              {musicOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setMusicOpen(false)} />
+                  <div className="fixed right-3 top-14 z-50 w-72 max-w-[90vw] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl sm:absolute sm:right-0 sm:top-11">
+                    <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2">
+                      <span className="text-xs font-bold text-slate-900">Nhạc nền & Tương tác</span>
+                      <button
+                        onClick={() => setMusicOpen(false)}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    {/* Play/Pause + Track selector */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          onClick={async () => {
+                            await toggleSoundtrack(savedTrackId, (msg) => showToast(msg, 'info'));
+                          }}
+                          className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
+                            bgState.playing
+                              ? 'bg-sky-600 text-white hover:bg-sky-700'
+                              : 'bg-slate-900 text-white hover:bg-slate-800'
+                          }`}
+                        >
+                          {bgState.playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                          {bgState.playing ? 'Tạm dừng nhạc nền' : 'Phát nhạc tập trung'}
+                        </button>
+                      </div>
+
+                      <div className="space-y-1">
+                        {SOUNDTRACK_PRESETS.map((tr) => {
+                          const isCur = (bgState.playing ? bgState.trackId : savedTrackId) === tr.id;
+                          return (
+                            <button
+                              key={tr.id}
+                              onClick={async () => {
+                                updatePreference('soundtrackId', tr.id);
+                                await startSoundtrack(tr.id, (msg) => showToast(msg, 'info'));
+                              }}
+                              className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition ${
+                                isCur
+                                  ? 'border-sky-400 bg-sky-50 font-semibold text-sky-900'
+                                  : 'border-slate-100 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                              }`}
+                            >
+                              <div>
+                                <div>{tr.label}</div>
+                                <div className="text-[10px] text-slate-400">{tr.sourceLabel}</div>
+                              </div>
+                              {isCur && bgState.playing && (
+                                <span className="text-[10px] font-bold text-sky-600">Đang phát</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-600">
+                        <Volume2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <input
+                          type="range"
+                          min={0.05}
+                          max={1}
+                          step={0.05}
+                          value={appState.preferences?.soundtrackVolume ?? 0.35}
+                          onChange={(e) => updatePreference('soundtrackVolume', Number(e.target.value))}
+                          className="w-full accent-sky-600"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-slate-100 pt-2">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700">
+                          <Smartphone className="h-3.5 w-3.5 text-slate-400" /> Âm thanh & Rung phím
+                        </span>
+                        <button
+                          onClick={() => {
+                            const next = !sfxEnabled;
+                            updatePreference('interactiveSfxEnabled', next);
+                            updatePreference('hapticEnabled', next);
+                            if (next) playTapSfx(true);
+                          }}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                            sfxEnabled
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          {sfxEnabled ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
+                          {sfxEnabled ? 'Bật' : 'Tắt'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
             <button
               onClick={() => setSearchOpen(true)}
               className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 transition-colors hover:border-slate-300 hover:bg-white sm:w-64"
@@ -350,6 +503,31 @@ export function Layout({ children }) {
 
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ToastBanner />
+
+      {/* Global Navigation Guard Warning Modal */}
+      <AnimatedModal open={Boolean(pendingLeaveAction)} onClose={cancelLeaveSession}>
+        <div className="flex items-center gap-3 text-rose-600">
+          <AlertTriangle className="h-6 w-6 shrink-0" />
+          <h3 className="text-base font-bold text-slate-900">Cảnh báo mất tiến trình đang làm!</h3>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Bạn đang làm dở phiên <strong>{unsavedSession?.label || 'ôn tập'}</strong>. Nếu rời sang trang khác ngay bây giờ, toàn bộ đáp án chưa nộp ở phiên này sẽ bị mất.
+        </p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button
+            onClick={cancelLeaveSession}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Ở lại tiếp tục làm
+          </button>
+          <button
+            onClick={confirmLeaveSession}
+            className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+          >
+            Rời trang & Hủy tiến trình
+          </button>
+        </div>
+      </AnimatedModal>
     </div>
   );
 }

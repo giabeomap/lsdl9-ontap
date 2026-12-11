@@ -18,6 +18,7 @@ import {
   Volume2,
   VolumeX,
   ChevronRight,
+  AlertTriangle,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useApp } from '../context/AppContext';
@@ -27,9 +28,11 @@ import {
   SECTION_LABELS,
   formatTime,
 } from '../utils/helpers';
+import { playWarningCue } from '../utils/sound';
 import { Badge, DataTable, EmptyState, ImageLightbox } from './Common';
 import { QuestionRunner } from './QuestionRunner';
 import {
+  AnimatedModal,
   CircularProgressRing,
   EASE_OUT,
   ExpandCollapse,
@@ -55,6 +58,7 @@ function EssayThinkStudio({ mode = 'basic', initialQuestionId = null, onExit }) 
     addActivity,
     openTheoryLesson,
     showToast,
+    setUnsavedSession,
   } = useApp();
   const reduce = useReducedMotion();
 
@@ -99,6 +103,17 @@ function EssayThinkStudio({ mode = 'basic', initialQuestionId = null, onExit }) 
   const [showAnswer, setShowAnswer] = useState(false);
   const [visiblePointsCount, setVisiblePointsCount] = useState(1); // Reveal point-by-point!
   const [lightbox, setLightbox] = useState(null);
+  const [showExitModal, setShowExitModal] = useState(false);
+
+  // Register guard while active essay think timer is running and not revealed yet
+  useEffect(() => {
+    if ((phase === 'thinking' || phase === 'intro') && !timeUpReached && !showAnswer && currentQ) {
+      setUnsavedSession({ label: `Suy nghĩ tự luận (${currentQ.id})`, answeredCount: 0, totalCount: 1 });
+    } else {
+      setUnsavedSession(null);
+    }
+    return () => setUnsavedSession(null);
+  }, [phase, timeUpReached, showAnswer, currentQ, setUnsavedSession]);
 
   const beginThinking = (picked) => {
     const durMs = effectiveMinutes * 60 * 1000;
@@ -376,7 +391,14 @@ function EssayThinkStudio({ mode = 'basic', initialQuestionId = null, onExit }) 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setPhase('setup')}
+              onClick={() => {
+                if (!timeUpReached && !showAnswer) {
+                  playWarningCue();
+                  setShowExitModal(true);
+                } else {
+                  setPhase('setup');
+                }
+              }}
               className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -611,6 +633,34 @@ function EssayThinkStudio({ mode = 'basic', initialQuestionId = null, onExit }) 
         caption={lightbox?.caption}
         onClose={() => setLightbox(null)}
       />
+
+      <AnimatedModal open={showExitModal} onClose={() => setShowExitModal(false)}>
+        <div className="flex items-center gap-3 text-rose-600">
+          <AlertTriangle className="h-6 w-6 shrink-0" />
+          <h3 className="text-base font-bold text-slate-900">Cảnh báo mất tiến trình suy nghĩ!</h3>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Đồng hồ suy nghĩ tự luận (còn <strong>{formatTime(secondsLeft)}</strong>) vẫn đang chạy. Nếu thoát lúc này, phiên tự luận đang làm sẽ bị hủy.
+        </p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button
+            onClick={() => setShowExitModal(false)}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Tiếp tục suy nghĩ
+          </button>
+          <button
+            onClick={() => {
+              setShowExitModal(false);
+              setUnsavedSession(null);
+              setPhase('setup');
+            }}
+            className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+          >
+            Thoát & Hủy phiên
+          </button>
+        </div>
+      </AnimatedModal>
     </motion.div>
   );
 }

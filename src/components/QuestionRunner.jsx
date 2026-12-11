@@ -39,6 +39,10 @@ import {
   playUrgentTick,
   playCorrectCue,
   playTimeoutOrWrongCue,
+  playTapSfx,
+  playSelectSfx,
+  playWarningCue,
+  playCompleteCue,
 } from '../utils/sound';
 import { Badge, DataTable, ImageLightbox } from './Common';
 import {
@@ -81,10 +85,12 @@ export function QuestionRunner({
     addStudyTime,
     addActivity,
     openTheoryLesson,
+    setUnsavedSession,
   } = useApp();
   const reduce = useReducedMotion();
 
   const soundEnabled = Boolean(appState.preferences?.extremeSoundEnabled);
+  const sfxEnabled = appState.preferences?.interactiveSfxEnabled ?? true;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideDir, setSlideDir] = useState(1); // 1: forward, -1: backward
@@ -98,6 +104,7 @@ export function QuestionRunner({
   const [flagged, setFlagged] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showExitModal, setShowExitModal] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
   const [reviewFilter, setReviewFilter] = useState('all');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -163,6 +170,7 @@ export function QuestionRunner({
   // Accidental-click guard during slide transition (Section XII.6.C)
   const navigateToQuestion = (nextIdx, dir = 1) => {
     if (nextIdx < 0 || nextIdx >= items.length || nextIdx === currentIndex) return;
+    playTapSfx();
     setSlideDir(dir);
     setIsTransitioning(true);
     setCurrentIndex(nextIdx);
@@ -254,6 +262,8 @@ export function QuestionRunner({
     if (q.questionType === 'essay') return;
     const ans = answers[q.id];
     const g = gradeQuestion(q, ans);
+    if (g.isCorrect) playCorrectCue(sfxEnabled);
+    else playTimeoutOrWrongCue(sfxEnabled);
     setCheckedInstant((prev) => ({ ...prev, [q.id]: true }));
     if (q.questionType === 'true_false') {
       const nextExp = {};
@@ -273,6 +283,9 @@ export function QuestionRunner({
     submittedRef.current = true;
     setSubmitted(true);
     setShowConfirmModal(false);
+    setShowExitModal(false);
+    setUnsavedSession(null);
+    playCompleteCue();
 
     try {
       sessionStorage.removeItem(sessionKey);
@@ -457,6 +470,30 @@ export function QuestionRunner({
 
   const objectiveItems = useMemo(() => items.filter((q) => q.questionType !== 'essay'), [items]);
   const unansweredObjectiveCount = objectiveItems.filter((q) => !isAnswered(q)).length;
+  const answeredObjectiveCount = objectiveItems.length - unansweredObjectiveCount;
+
+  // Register active unsubmitted session guard so switching tabs or exiting warns the user
+  useEffect(() => {
+    if (!submitted && items.length > 0) {
+      setUnsavedSession({
+        label: title,
+        answeredCount: answeredObjectiveCount,
+        totalCount: objectiveItems.length,
+      });
+    } else {
+      setUnsavedSession(null);
+    }
+    return () => setUnsavedSession(null);
+  }, [submitted, items.length, title, answeredObjectiveCount, objectiveItems.length, setUnsavedSession]);
+
+  const requestExitWithWarning = () => {
+    if (submitted) {
+      onExit();
+      return;
+    }
+    playWarningCue();
+    setShowExitModal(true);
+  };
 
   const groupedExamParts = useMemo(() => {
     if (mode !== 'exam') return null;
@@ -1086,9 +1123,9 @@ export function QuestionRunner({
       >
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
-            onClick={onExit}
+            onClick={requestExitWithWarning}
             className="shrink-0 rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
-            title="Thoát"
+            title="Thoát phiên làm bài"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -1385,7 +1422,10 @@ export function QuestionRunner({
                           ease: EASE_OUT,
                         }}
                         disabled={instantRevealed || isTransitioning}
-                        onClick={() => setAnswers((prev) => ({ ...prev, [currentQ.id]: key }))}
+                        onClick={() => {
+                          playSelectSfx();
+                          setAnswers((prev) => ({ ...prev, [currentQ.id]: key }));
+                        }}
                         className={`flex w-full items-start justify-between gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors duration-200 ${cls}`}
                       >
                         <div className="flex items-start gap-3">
@@ -1456,15 +1496,16 @@ export function QuestionRunner({
                               <button
                                 key={String(opt.b)}
                                 disabled={instantRevealed || isTransitioning}
-                                onClick={() =>
+                                onClick={() => {
+                                  playSelectSfx();
                                   setAnswers((prev) => ({
                                     ...prev,
                                     [currentQ.id]: {
                                       ...(prev[currentQ.id] || {}),
                                       [st.key]: opt.b,
                                     },
-                                  }))
-                                }
+                                  }));
+                                }}
                                 className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition sm:py-1.5 ${
                                   val === opt.b
                                     ? opt.b
@@ -1899,7 +1940,7 @@ export function QuestionRunner({
         </div>
       </div>
 
-      {/* Animated Confirmation Modal (Section XII.8 & XII.10) */}
+      {/* Animated Submit Confirmation Modal */}
       <AnimatedModal open={showConfirmModal} onClose={() => setShowConfirmModal(false)}>
         <div className="flex items-center gap-3 text-amber-600">
           <AlertTriangle className="h-6 w-6 shrink-0" />
@@ -1920,6 +1961,47 @@ export function QuestionRunner({
             className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
           >
             Nộp bài ngay
+          </button>
+        </div>
+      </AnimatedModal>
+
+      {/* Exit Progress-Loss Warning Modal */}
+      <AnimatedModal open={showExitModal} onClose={() => setShowExitModal(false)}>
+        <div className="flex items-center gap-3 text-rose-600">
+          <AlertTriangle className="h-6 w-6 shrink-0" />
+          <h3 className="text-base font-bold text-slate-900">Cảnh báo mất tiến trình bài đang làm!</h3>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Bạn đang làm dở phiên <strong>{title}</strong> (đã trả lời{' '}
+          <strong>
+            {answeredObjectiveCount}/{objectiveItems.length}
+          </strong>{' '}
+          câu khách quan). Nếu thoát ra ngay bây giờ, toàn bộ tiến trình câu trả lời hiện tại sẽ bị mất và không được ghi nhận.
+        </p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button
+            onClick={() => setShowExitModal(false)}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Ở lại tiếp tục làm
+          </button>
+          {!isExtreme && objectiveItems.length > 0 && (
+            <button
+              onClick={() => handleSubmit(false)}
+              className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+            >
+              Nộp bài & Lưu kết quả
+            </button>
+          )}
+          <button
+            onClick={() => {
+              setUnsavedSession(null);
+              setShowExitModal(false);
+              onExit();
+            }}
+            className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+          >
+            Thoát & Hủy tiến trình
           </button>
         </div>
       </AnimatedModal>

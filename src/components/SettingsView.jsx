@@ -10,10 +10,19 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
+  Music,
+  Smartphone,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LESSONS } from '../utils/helpers';
 import { exportBackupJson, validateBackupJson, DEFAULT_NOTEBOOK_URLS } from '../utils/storage';
+import {
+  SOUNDTRACK_PRESETS,
+  isHapticSupported,
+  playCorrectCue,
+  playTapSfx,
+  startSoundtrack,
+} from '../utils/sound';
 import { Badge } from './Common';
 import { AnimatedModal } from './MotionPrimitives';
 
@@ -72,6 +81,9 @@ export function SettingsView() {
 
   const rmMode = appState.preferences?.reducedMotion || 'system';
   const soundEnabled = Boolean(appState.preferences?.extremeSoundEnabled);
+  const sfxEnabled = appState.preferences?.interactiveSfxEnabled ?? true;
+  const hapticEnabled = appState.preferences?.hapticEnabled ?? true;
+  const soundtrackId = appState.preferences?.soundtrackId || 'lofi_synth';
 
   return (
     <div className="space-y-6">
@@ -131,6 +143,65 @@ export function SettingsView() {
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
               {soundEnabled ? 'Đang bật' : 'Đang tắt'}
             </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div>
+              <div className="text-xs font-bold text-slate-800">
+                Hiệu ứng âm thanh tương tác & Rung điện thoại
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-500">
+                Phát tiếng nhấn nút, đúng/sai và rung nhẹ trên điện thoại hỗ trợ ({isHapticSupported() ? 'Thiết bị hỗ trợ rung' : 'Trình duyệt desktop'}).
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                onClick={() => playCorrectCue(true)}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Thử
+              </button>
+              <button
+                onClick={() => {
+                  const next = !sfxEnabled;
+                  updatePreference('interactiveSfxEnabled', next);
+                  updatePreference('hapticEnabled', next);
+                  if (next) playTapSfx(true);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
+                  sfxEnabled
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                {sfxEnabled && hapticEnabled ? 'Đang bật' : 'Đang tắt'}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                <Music className="h-3.5 w-3.5 text-sky-600" /> Nhạc nền tập trung (Soundtrack mặc định)
+              </div>
+              <select
+                value={soundtrackId}
+                onChange={async (e) => {
+                  const id = e.target.value;
+                  updatePreference('soundtrackId', id);
+                  await startSoundtrack(id, (msg) => showToast(msg, 'info'));
+                  showToast('Đã phát nhạc nền ôn tập mới!');
+                }}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold outline-none focus:border-sky-500"
+              >
+                {SOUNDTRACK_PRESETS.map((tr) => (
+                  <option key={tr.id} value={tr.id}>
+                    {tr.label} — {tr.sourceLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
       </div>

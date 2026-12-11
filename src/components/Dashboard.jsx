@@ -17,10 +17,13 @@ import {
   PenTool,
   Shuffle,
   Award,
+  ListChecks,
+  Zap,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 import { LESSONS, formatDurationText } from '../utils/helpers';
+import { playTapSfx } from '../utils/sound';
 import { Badge, EmptyState, SourceMaterialButtons } from './Common';
 import {
   AnimatedCountUp,
@@ -45,14 +48,32 @@ export function Dashboard() {
   const geoLessons = LESSONS.filter((l) => l.subject === 'geography');
 
   const handleContinueStudy = () => {
+    playTapSfx();
     const last = appState.lastStudyContext;
     if (last?.tab === 'theory') {
       openTheoryLesson(last.lessonId || null);
-    } else if (last?.tab === 'extension') {
-      openExtensionSection({ subTab: last.subTab || 'multiple_choice' });
     } else {
-      openOutlineSection({ subTab: last?.subTab || 'multiple_choice' });
+      openOutlineSection({
+        subTab: last?.tab === 'outline' && last?.subTab ? last.subTab : 'multiple_choice',
+      });
     }
+  };
+
+  const handleStart40Mc20Min = () => {
+    playTapSfx();
+    openOutlineSection({
+      subTab: 'multiple_choice',
+      autoStartFixed40: true,
+      totalSeconds: 20 * 60,
+      title: 'Đề cương — 40 câu Trắc nghiệm cố định (20 phút)',
+    });
+  };
+
+  const getOutlineSubTabForLesson = (lessonId) => {
+    if (lessonId === 'DL8') return 'short_answer';
+    if (lessonId === 'LS6') return 'true_false';
+    if (lessonId === 'LS7') return 'essay';
+    return 'multiple_choice';
   };
 
   const kpis = [
@@ -200,15 +221,18 @@ export function Dashboard() {
             Lý thuyết
           </button>
           <button
-            onClick={() =>
-              lesson.hasExtensionBank
-                ? openExtensionSection({ subTab: 'multiple_choice', lessonId: lesson.id })
-                : openOutlineSection({ subTab: 'short_answer', lessonId: lesson.id })
-            }
+            onClick={() => {
+              playTapSfx();
+              openOutlineSection({
+                subTab: getOutlineSubTabForLesson(lesson.id),
+                lessonId: lesson.id,
+              });
+            }}
             className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-slate-900 px-2.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            title={`Ôn tập bài ${lesson.code} trong phân vùng Đề cương`}
           >
             <Play className="h-3.5 w-3.5" />
-            Luyện bài
+            Ôn tập
           </button>
         </div>
       </StaggerItem>
@@ -289,6 +313,76 @@ export function Dashboard() {
           );
         })}
       </StaggerGroup>
+
+      {/* Center Spotlight: 2 Large Recommended Quick-Launch Action Cards */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.06, ease: EASE_OUT }}
+        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Badge variant="navy">ĐỀ XUẤT ÔN TẬP NHANH</Badge>
+            <span className="text-xs font-medium text-slate-500">
+              Chọn nhanh 1 trong 2 chế độ luyện tập trọng tâm
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          {/* Option 1: 40 Fixed Outline MCQs in 20 minutes */}
+          <button
+            onClick={handleStart40Mc20Min}
+            className="ed-card-interactive group flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-indigo-500/80 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-5 text-left text-white shadow-sm hover:border-indigo-400"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="ed-card-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25">
+                <ListChecks className="h-6 w-6" />
+              </div>
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-100">
+                  <Clock className="h-3 w-3" /> 20 Phút • Đề cương cố định
+                </div>
+                <h2 className="mt-1.5 text-base font-bold leading-snug sm:text-lg">
+                  Làm 40 câu Trắc nghiệm cố định
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-indigo-100/90">
+                  Toàn bộ 40 câu trắc nghiệm chuẩn Đề cương trong 20 phút, chấm điểm và giải thích chi tiết sau khi nộp.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-indigo-200 transition-transform duration-200 group-hover:translate-x-1" />
+          </button>
+
+          {/* Option 2: Extreme Mode */}
+          <button
+            onClick={() => {
+              playTapSfx();
+              openStudyMode({ mode: 'extreme' });
+            }}
+            className="ed-card-interactive group flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-amber-500/80 bg-gradient-to-br from-amber-500 via-orange-600 to-rose-700 p-5 text-left text-white shadow-sm hover:border-amber-300"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="ed-card-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25">
+                <Zap className="h-6 w-6" />
+              </div>
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-50">
+                  <Flame className="h-3 w-3" /> 3s–15s / câu • Phản xạ tốc độ
+                </div>
+                <h2 className="mt-1.5 text-base font-bold leading-snug sm:text-lg">
+                  Extreme Mode — Luyện cực hạn
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-amber-50/95">
+                  Rèn phản xạ chọn đáp án nhanh dưới áp lực đồng hồ đếm ngược từng giây, giữ chuỗi đúng liên tiếp.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-amber-100 transition-transform duration-200 group-hover:translate-x-1" />
+          </button>
+        </div>
+      </motion.div>
 
       {/* 3 Core Partitions Staggered Cards (Lý thuyết -> Đề cương -> Mở rộng) */}
       <StaggerGroup stagger={0.075} delayChildren={0.08} className="grid grid-cols-1 gap-4 lg:grid-cols-3">

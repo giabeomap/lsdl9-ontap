@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { loadState, saveState, DEFAULT_STATE, DEFAULT_NOTEBOOK_URLS } from '../utils/storage';
 import { LESSONS } from '../utils/helpers';
+import { setFeedbackConfig } from '../utils/sound';
 
 const AppContext = createContext(null);
 
@@ -19,6 +20,8 @@ export function AppProvider({ children }) {
   const [outlineLaunch, setOutlineLaunch] = useState(null);
   const [extensionLaunch, setExtensionLaunch] = useState(null);
   const [studyLaunch, setStudyLaunch] = useState(null);
+  const [unsavedSession, setUnsavedSession] = useState(null); // { label, answeredCount, totalCount } when inside active quiz/study session
+  const [pendingLeaveAction, setPendingLeaveAction] = useState(null); // () => void queued when user tries switching tab mid-session
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type, id: Date.now() });
@@ -30,23 +33,74 @@ export function AppProvider({ children }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Sync reduced-motion class on <html> when user explicitly chooses 'always'
+  // Sync audio & haptic settings globally + reduced-motion class
   useEffect(() => {
+    setFeedbackConfig({
+      sfxEnabled: appState.preferences?.interactiveSfxEnabled ?? true,
+      hapticEnabled: appState.preferences?.hapticEnabled ?? true,
+      soundtrackVolume: appState.preferences?.soundtrackVolume ?? 0.35,
+    });
     const mode = appState.preferences?.reducedMotion || 'system';
     if (typeof document !== 'undefined') {
       document.documentElement.classList.toggle('reduce-motion', mode === 'always');
     }
-  }, [appState.preferences?.reducedMotion]);
+  }, [
+    appState.preferences?.reducedMotion,
+    appState.preferences?.interactiveSfxEnabled,
+    appState.preferences?.hapticEnabled,
+    appState.preferences?.soundtrackVolume,
+  ]);
 
-  const setActiveTab = useCallback((tab) => {
-    setActiveTabRaw(tab);
-    if (['theory', 'outline', 'extension'].includes(tab)) {
-      setAppState((prev) => ({
-        ...prev,
-        lastStudyContext: { tab, updatedAt: new Date().toISOString() },
-      }));
-    }
+  // Browser reload / close warning while an unsubmitted practice/exam/study session is active
+  useEffect(() => {
+    if (!unsavedSession) return;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = 'Tiến trình bài ôn tập đang làm chưa được lưu và sẽ bị mất.';
+      return e.returnValue;
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [unsavedSession]);
+
+  const runWithSessionGuard = useCallback(
+    (actionFn) => {
+      if (unsavedSession) {
+        setPendingLeaveAction(() => actionFn);
+        return false;
+      }
+      actionFn();
+      return true;
+    },
+    [unsavedSession]
+  );
+
+  const confirmLeaveSession = useCallback(() => {
+    const fn = pendingLeaveAction;
+    setUnsavedSession(null);
+    setPendingLeaveAction(null);
+    if (fn) fn();
+  }, [pendingLeaveAction]);
+
+  const cancelLeaveSession = useCallback(() => {
+    setPendingLeaveAction(null);
   }, []);
+
+  const setActiveTab = useCallback(
+    (tab) => {
+      if (tab === activeTab) return;
+      runWithSessionGuard(() => {
+        setActiveTabRaw(tab);
+        if (['theory', 'outline', 'extension'].includes(tab)) {
+          setAppState((prev) => ({
+            ...prev,
+            lastStudyContext: { tab, updatedAt: new Date().toISOString() },
+          }));
+        }
+      });
+    },
+    [activeTab, runWithSessionGuard]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -367,37 +421,57 @@ export function AppProvider({ children }) {
     [appState.notebookLmUrls, knowledge]
   );
 
-  const openTheoryLesson = useCallback((lessonId = null) => {
-    setSelectedKnowledgeLesson(lessonId);
-    setActiveTabRaw('theory');
-    setAppState((prev) => ({
-      ...prev,
-      lastStudyContext: { tab: 'theory', lessonId, updatedAt: new Date().toISOString() },
-    }));
-  }, []);
+  const openTheoryLesson = useCallback(
+    (lessonId = null) => {
+      runWithSessionGuard(() => {
+        setSelectedKnowledgeLesson(lessonId);
+        setActiveTabRaw('theory');
+        setAppState((prev) => ({
+          ...prev,
+          lastStudyContext: { tab: 'theory', lessonId, updatedAt: new Date().toISOString() },
+        }));
+      });
+    },
+    [runWithSessionGuard]
+  );
 
-  const openOutlineSection = useCallback((config = {}) => {
-    setOutlineLaunch({ ...config, _ts: Date.now() });
-    setActiveTabRaw('outline');
-    setAppState((prev) => ({
-      ...prev,
-      lastStudyContext: { tab: 'outline', ...config, updatedAt: new Date().toISOString() },
-    }));
-  }, []);
+  const openOutlineSection = useCallback(
+    (config = {}) => {
+      runWithSessionGuard(() => {
+        setOutlineLaunch({ ...config, _ts: Date.now() });
+        setActiveTabRaw('outline');
+        setAppState((prev) => ({
+          ...prev,
+          lastStudyContext: { tab: 'outline', ...config, updatedAt: new Date().toISOString() },
+        }));
+      });
+    },
+    [runWithSessionGuard]
+  );
 
-  const openExtensionSection = useCallback((config = {}) => {
-    setExtensionLaunch({ ...config, _ts: Date.now() });
-    setActiveTabRaw('extension');
-    setAppState((prev) => ({
-      ...prev,
-      lastStudyContext: { tab: 'extension', ...config, updatedAt: new Date().toISOString() },
-    }));
-  }, []);
+  const openExtensionSection = useCallback(
+    (config = {}) => {
+      runWithSessionGuard(() => {
+        setExtensionLaunch({ ...config, _ts: Date.now() });
+        setActiveTabRaw('extension');
+        setAppState((prev) => ({
+          ...prev,
+          lastStudyContext: { tab: 'extension', ...config, updatedAt: new Date().toISOString() },
+        }));
+      });
+    },
+    [runWithSessionGuard]
+  );
 
-  const openStudyMode = useCallback((config = {}) => {
-    setStudyLaunch({ ...config, _ts: Date.now() });
-    setActiveTabRaw('study');
-  }, []);
+  const openStudyMode = useCallback(
+    (config = {}) => {
+      runWithSessionGuard(() => {
+        setStudyLaunch({ ...config, _ts: Date.now() });
+        setActiveTabRaw('study');
+      });
+    },
+    [runWithSessionGuard]
+  );
 
   const value = {
     questions,
@@ -418,6 +492,11 @@ export function AppProvider({ children }) {
     outlineLaunch,
     extensionLaunch,
     studyLaunch,
+    unsavedSession,
+    setUnsavedSession,
+    pendingLeaveAction,
+    confirmLeaveSession,
+    cancelLeaveSession,
     recordAnswer,
     resolveWrongQuestion,
     toggleEssayStudied,

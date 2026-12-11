@@ -26,6 +26,10 @@ export const DEFAULT_STATE = {
   preferences: {
     reducedMotion: 'system', // 'system' | 'always' | 'never'
     extremeSoundEnabled: false, // Default OFF per Section XII.7.B
+    interactiveSfxEnabled: true, // Tactile UI sound effects on click / answer / complete
+    hapticEnabled: true, // Mobile vibration feedback via navigator.vibrate
+    soundtrackId: 'lofi_synth', // 'lofi_synth' | 'coffee_shop' | 'warm_evening' | 'forest_bonfire'
+    soundtrackVolume: 0.35,
   },
 };
 
